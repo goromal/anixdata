@@ -4,7 +4,7 @@ let
         inherit name data;
     };
     minWallpaperIdx = 1;
-    maxWallpaperIdx = 33;
+    maxWallpaperIdx = 18;
 in with pkgs; rec {
     apps = {
         la-quiz = {
