@@ -80,6 +80,7 @@ in with pkgs; rec {
         apps = {
             home-vpn = mkData "home-vpn.png" ./data/icons/apps/home-vpn.png;
             folio = mkData "folio.png" ./data/icons/apps/folio.png;
+            nexus = mkData "nexus.png" ./data/icons/apps/nexus.png;
         };
         favicons = {
             arrows-rotate  = mkData "arrows-rotate.svg"  ./data/icons/favicons/arrows-rotate.svg;
