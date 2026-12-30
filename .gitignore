@@ -2,3 +2,5 @@ result*
 
 # Claude Code ctags index
 .claude/tags
+
+__pycache__/
