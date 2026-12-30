@@ -30,6 +30,9 @@ in with pkgs; rec {
         landing = mkData "landing.css" ./data/web/landing.css;
         page-controls = mkData "page-controls.css" ./data/web/page-controls.css;
     };
+    # Assorted HTML pages listed by anixpkgs' Z-Pages UI. The whole directory is
+    # one asset, so adding a page needs no change here (see its README.md).
+    z-pages = mkData "z-pages" ./data/z-pages;
     fonts = {
         nexa = mkData "nexa.ttf" ./data/fonts/nexa.ttf;
     };
@@ -101,6 +104,7 @@ in with pkgs; rec {
             gamepad        = mkData "gamepad.svg"        ./data/icons/favicons/gamepad.svg;
             ranking-star   = mkData "ranking-star.svg"   ./data/icons/favicons/ranking-star.svg;
             network-wired  = mkData "network-wired.svg"  ./data/icons/favicons/network-wired.svg;
+            file-lines     = mkData "file-lines.svg"     ./data/icons/favicons/file-lines.svg;
         };
         fa6-solid = {
             arrows-rotate  = mkData "arrows-rotate.svg"  ./data/icons/fa6-solid/arrows-rotate.svg;
@@ -129,6 +133,7 @@ in with pkgs; rec {
             gamepad        = mkData "gamepad.svg"        ./data/icons/fa6-solid/gamepad.svg;
             ranking-star   = mkData "ranking-star.svg"   ./data/icons/fa6-solid/ranking-star.svg;
             network-wired  = mkData "network-wired.svg"  ./data/icons/fa6-solid/network-wired.svg;
+            file-lines     = mkData "file-lines.svg"     ./data/icons/fa6-solid/file-lines.svg;
         };
     };
     themes = {
