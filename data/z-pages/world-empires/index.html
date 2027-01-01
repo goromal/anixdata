@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Empires of the World</title>
+    <meta
+      name="description"
+      content="Explore an interactive timeline and map of empires, kingdoms, cultures and countries from Mesopotamia in 3400 BCE to the present."
+    />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="atlas.js"></script>
+    <script defer src="chronology.js"></script>
+    <script defer src="readings.js"></script>
+    <script defer src="profiles.js"></script>
+    <script defer src="summaries.js"></script>
+    <script defer src="map.js"></script>
+    <script defer src="populations.js"></script>
+    <script defer src="governments.js"></script>
+    <script defer src="society.js"></script>
+    <script defer src="app.js"></script>
+  </head>
+  <body>
+    <svg style="display: none" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="compass" viewBox="-50 -50 100 100">
+        <g fill="none" stroke="currentColor">
+          <circle r="36" />
+          <circle r="32" stroke-width="4" stroke-dasharray="1 4.0265" />
+          <circle r="28" />
+          <path
+            id="points"
+            d="M0 -49L8 -8L0 0L-8 -8Z M0 -49V0L-8 -8Z M8 -8L26 -26L13 -7"
+            fill="currentColor"
+            fill-rule="evenodd"
+          />
+          <use href="#points" transform="rotate(90)" />
+          <use href="#points" transform="rotate(180)" />
+          <use href="#points" transform="rotate(270)" />
+          <circle r="4" fill="currentColor" />
+        </g>
+      </symbol>
+      <symbol id="book" viewBox="0 0 24 24">
+        <path d="M12 6Q7 3 2 5V19Q7 17 12 20Q17 17 22 19V5Q17 3 12 6V20" />
+      </symbol>
+      <symbol id="globe" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="10" />
+        <ellipse cx="12" cy="12" rx="4.5" ry="10" />
+        <path d="M2 12H22M4 6.5Q12 9 20 6.5M4 17.5Q12 15 20 17.5" />
+      </symbol>
+      <symbol id="find" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="7" />
+        <path d="M15 15L22 22" />
+      </symbol>
+      <symbol id="aim" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="7" />
+        <circle cx="12" cy="12" r="2" />
+        <path d="M12 1V5M12 19V23M1 12H5M19 12H23" />
+      </symbol>
+    </svg>
+    <header>
+      <h1>
+        <svg><use href="#compass" /></svg>Empires of the World
+      </h1>
+      <div id="lookup">
+        <svg class="icon"><use href="#find" /></svg>
+        <input
+          type="search"
+          id="query"
+          placeholder="Search all eras…"
+          aria-label="Search all eras"
+          autocomplete="off"
+        />
+        <div id="results" hidden></div>
+      </div>
+      <button
+        id="scheme"
+        aria-pressed="false"
+        aria-controls="key"
+        title="Color the map by government"
+      >
+        <i aria-hidden="true"></i>Government
+      </button>
+      <button id="sources">
+        <svg class="icon"><use href="#book" /></svg>Sources
+      </button>
+    </header>
+    <nav id="key" aria-label="Highlight a form of government" hidden></nav>
+    <main>
+      <section
+        id="map"
+        tabindex="0"
+        aria-label="Historical map. Drag or use arrow keys to pan, plus and minus to zoom. Use search to select by name."
+      >
+        <svg id="drawing" aria-hidden="true">
+          <g id="surface">
+            <g id="grid"></g>
+            <path id="land" fill-rule="evenodd" />
+            <g id="areas"></g>
+            <path id="rivers" fill="none" pointer-events="none" />
+          </g>
+          <g id="labels"></g>
+        </svg>
+        <div id="tip" hidden></div>
+        <nav id="zoom" aria-label="Map controls">
+          <button id="plus" title="Zoom in" aria-label="Zoom in">+</button>
+          <button id="minus" title="Zoom out" aria-label="Zoom out">−</button>
+          <button id="world" title="Show the world" aria-label="Show the world">
+            <svg class="icon"><use href="#globe" /></svg>
+          </button>
+        </nav>
+        <button id="browse"></button>
+        <div id="layer">
+          <small id="accuracy"></small> <button id="compare" hidden>Compare maps</button>
+        </div>
+      </section>
+      <aside id="detail" hidden aria-label="Selected entity">
+        <button id="close" aria-label="Close details">×</button>
+        <div id="facts" aria-live="polite"></div>
+        <div id="actions">
+          <button id="focus">
+            <svg class="icon"><use href="#aim" /></svg>Locate
+          </button>
+          <button id="expand" aria-controls="facts" aria-expanded="false">Expand</button>
+          <a id="reference" target="_blank" rel="noopener">Read more ↗</a>
+        </div>
+      </aside>
+    </main>
+    <footer>
+      <div id="transport">
+        <button id="date" title="Jump to year" aria-haspopup="dialog"></button>
+        <button id="prev" aria-label="Previous snapshot">❮</button>
+        <button id="play" aria-label="Play timeline">▶</button>
+        <button id="next" aria-label="Next snapshot">❯</button>
+      </div>
+      <div id="time">
+        <div id="eras"></div>
+        <div id="lifeHeader" hidden>
+          <strong id="lifeName"></strong>
+          <button id="worldTimeline">↩ World timeline</button>
+        </div>
+        <div id="track">
+          <div id="ticks"></div>
+          <input type="range" id="slider" min="0" aria-label="Map snapshot" />
+        </div>
+        <div id="dates"></div>
+        <div id="lifeDates" hidden></div>
+      </div>
+    </footer>
+    <dialog id="jump" aria-labelledby="jump-title">
+      <form method="dialog"><button aria-label="Close year picker">×</button></form>
+      <h2 id="jump-title">Jump to a year</h2>
+      <form id="go">
+        <input id="year" type="number" min="1" required aria-label="Year" inputmode="numeric" />
+        <select id="era" aria-label="Era">
+          <option>BCE</option>
+          <option>CE</option>
+        </select>
+        <button type="submit">Go</button>
+      </form>
+      <p>
+        Enter a year from 3400 BCE through 2024 CE. Each outline stays in place for its source’s
+        date range.
+      </p>
+      <h3>Featured maps</h3>
+      <div id="milestones"></div>
+      <h3>Compare with Historical Basemaps</h3>
+      <select id="otherDates" aria-label="Open an alternative map">
+        <option value="">Choose a date…</option>
+      </select>
+    </dialog>
+    <dialog id="notes">
+      <form method="dialog"><button aria-label="Close sources">×</button></form>
+      <h2>Reading the atlas</h2>
+      <p>
+        Click the date to enter a year. Drag the slider or play the sequence to compare snapshots.
+        Steps vary in duration. Search all eras by name, or open the list on the map to browse one
+        date. Choose “Play lifespan” in an entry to follow its continuous run on the primary map.
+        Playback starts at the first mapped year and stops at the last, even if the same name
+        returns later. Use the slider to explore that range or “World timeline” to leave it. Single
+        years and entries without a matching historical range have no lifespan playback.
+      </p>
+      <p>
+        Colors help distinguish entries. Selecting an imperial center can also highlight its
+        overseas connections. Outlines are approximate, especially in antiquity. Dots mark sites or
+        small areas. The alternative Roman outline around 100 CE includes
+        <a href="https://www.iranicaonline.org/articles/trajan/"
+          >Trajan’s brief Mesopotamian conquests of 116 CE</a
+        >. Maps include peoples and cultural regions alongside political states. Uncolored land
+        means missing coverage. A name’s appearances are map dates, not a record of continuous rule.
+      </p>
+      <p>
+        Mexico (1913–1919) and El Salvador (1979–1991) use the matching national outlines from
+        before and after gaps in Cliopatria. These reconstructions show the country as a whole.
+        Control within it varied during the conflicts.
+        <a href="gap-audit.tsv" download>Download the coverage audit (TSV)</a>. It lists breaks in
+        names, identifiers and outlines. The percentages measure how much of the territory common to
+        both dates appears under any name during the gap.
+      </p>
+      <h3>Population &amp; government</h3>
+      <p>
+        Population refers to residents inside the mapped territory. Before 1950, totals labeled
+        “Mapped group” add the linked portions and may contain overlaps or omissions. We summed the
+        five-arc-minute <a href="https://doi.org/10.24416/UU01-94FNH0">HYDE 3.3</a> population grids
+        by Kees Klein Goldewijk and Arthur Beusen (<a
+          href="https://creativecommons.org/licenses/by/3.0/"
+          >CC BY 3.0</a
+        >) and interpolated between available years. Ancient grids can be a millennium apart. The
+        displayed ranges apply the global age-based margins in
+        <a href="https://doi.org/10.5194/essd-9-927-2017"
+          >Klein Goldewijk et al. (2017), section 5, range A</a
+        >
+        as an illustration. They are not local confidence intervals. Settlement patterns, migration
+        and uncertain borders can put actual populations well outside these ranges.
+      </p>
+      <p>
+        Where countries match, we use
+        <a href="https://ourworldindata.org/grapher/population-with-un-projections"
+          >UN World Population Prospects 2024 via Our World in Data</a
+        >
+        from 1950 onward, including medium projections from 2024. Present uses 2026 projections or a
+        dated Natural Earth figure. These bands simply round the source value. Open “About these
+        figures” for the source and date, including separate estimates for ancient sites.
+      </p>
+      <p>
+        Select Government to color the map, then choose a legend entry to highlight it. The
+        categories combine dated
+        <a href="https://www.wikidata.org/wiki/Property:P122">Wikidata government</a> and
+        <a href="https://www.wikidata.org/wiki/Property:P31">entity type</a> records, historical
+        titles and editorial classifications. They describe broad forms of rule. For example, a
+        republic may be authoritarian. Some monarchies are separated by their institutions or
+        titles. A dependency is classified by its relationship to another state. Unclassified
+        includes disputed and poorly documented cases. Present uses a 2024 government snapshot to
+        match the end of the timeline.
+      </p>
+      <p>
+        Transitions are approximate to the year. Examples include the
+        <a href="https://www.tbmm.gov.tr/history">Ottoman constitutions</a>,
+        <a
+          href="https://www.parliament.uk/about/living-heritage/evolutionofparliament/parliamentaryauthority/civilwar/key-dates/1640-1660/"
+          >English Commonwealth</a
+        >
+        and <a href="https://www.digital.archives.go.jp/pickup-en/1/2">Meiji constitution</a>.
+      </p>
+      <h3>Maps &amp; research</h3>
+      <p>
+        Principal boundaries adapted from Bennett et al.,
+        <a href="https://doi.org/10.1038/s41597-025-04516-9">Cliopatria</a>
+        (<a href="https://github.com/Seshat-Global-History-Databank/cliopatria/releases/tag/v0.2.2"
+          >v0.2.2</a
+        >, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). We simplified
+        geometry, normalized labels and kept constituent territories separate. Linked territories
+        share a source grouping. Areas are approximate. Group totals use the source’s aggregate
+        records and can include nested dependencies. Shapes may overlap, with smaller areas drawn on
+        top. The bar chart compares individual outlines at successive dates. Select a bar or use the
+        date menu below it to jump to that map. Dates for an outline can differ from conventional
+        reign or founding dates.
+      </p>
+      <p>
+        Choose “Compare maps” where available to switch to the alternative reconstruction. These
+        layers are adapted from André Ourednik and contributors’
+        <a
+          href="https://github.com/aourednik/historical-basemaps/tree/2bc211ee968eef5706857a171e68c199ae47c80f"
+          >Historical Basemaps</a
+        >
+        under <a href="maps/LICENSE.txt">GPLv3</a>. We simplified shapes, grouped names, corrected
+        selected labels and omitted some uncertain areas. Dates, colonial relationships and
+        boundaries can still be incomplete or anachronistic.
+      </p>
+      <p>
+        Land, rivers, modern overlaps, capitals and the present-day reference map use
+        <a href="https://www.naturalearthdata.com/downloads/50m-cultural-vectors/">Natural Earth</a>
+        1:50m, v5.1.2 (public domain). This static edition generally uses de facto boundaries and
+        does not track ongoing conflicts. Modern overlaps are geographic examples, not claims of
+        succession.
+      </p>
+      <p>
+        Selected cities and sites supplement the boundaries in 3200 and 2300 BCE, 720 and 1250 CE.
+        Historical profiles draw on
+        <a href="https://www.metmuseum.org/toah/">The Met’s Heilbrunn Timeline</a>,
+        <a href="https://whc.unesco.org/en/list/">UNESCO</a> and linked readings. Direct links to
+        Wikidata, Seshat and Wikipedia use Cliopatria’s identifiers.
+      </p>
+      <p>
+        Summaries describe the broader history of an entity and can cover events outside the
+        selected year. Some outline the wider culture or realm to which a territory belonged.
+        Credited excerpts are adapted from English Wikipedia contributors, shortened and reformatted
+        under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Each
+        credit links to the source revision and its page history. Uncertain matches are omitted.
+      </p>
+      <p>
+        Supplementary dates, capitals, aliases and rulers from
+        <a href="https://worldempires.co.uk/data">World Empires</a> (worldempires.co.uk,
+        <span id="edition"></span>,
+        <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) are matched by article
+        and time, converted to BCE/CE and filtered to the selected year. These AI-compiled entries
+        can contain errors. Consult their sources before citing them.
+      </p>
+    </dialog>
+    <div id="error" role="alert" hidden>
+      Map unavailable. <button onclick="location.reload()">Reload</button>
+    </div>
+  </body>
+</html>
